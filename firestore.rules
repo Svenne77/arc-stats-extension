@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /reputations/{steamId} {
+      allow get: if true;
+    }
+    match /publicStats/usage {
+      allow get: if true;
+    }
+    // All private reads and all writes go through the verified Functions API.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

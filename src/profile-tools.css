@@ -1,0 +1,220 @@
+.persona_name:has(> #arc-profile-tools) {
+  white-space: normal;
+}
+
+#arc-profile-tools {
+  display: contents;
+  font: 12px/1.35 var(--arc-ui-font);
+  color: var(--arc-ui-ink);
+}
+#arc-profile-tools [hidden] { display: none !important; }
+#arc-profile-tools > :not([hidden]) { margin-inline-start: 4px; margin-block-end: 2px; vertical-align: middle; }
+#arc-profile-tools :is(a, button):focus-visible {
+  outline: 2px solid #e8e8e8;
+  outline-offset: -2px;
+}
+#arc-profile-tools .arc-profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 8px;
+  font: inherit;
+  text-align: left;
+}
+#arc-profile-tools button.arc-profile-chip { cursor: pointer; }
+#arc-profile-tools button.arc-profile-chip:disabled { opacity: .7; cursor: default; }
+#arc-profile-tools .arc-icon-button { display: inline-grid; place-items: center; padding: 3px 4px; width: 28px; }
+#arc-profile-tools .arc-icon-button svg {
+  width: 15px;
+  height: 15px;
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+}
+#arc-profile-tools .arc-icon-button[aria-pressed="true"] { background-color: var(--arc-ui-selected); }
+#arc-profile-tools .arc-icon-button[aria-pressed="true"] svg { fill: currentColor; }
+#arc-profile-tools .arc-discord { white-space: nowrap; overflow: hidden; }
+#arc-profile-tools .arc-discord span { overflow: hidden; text-overflow: ellipsis; }
+#arc-profile-tools .arc-discord-icon { flex: 0 0 auto; width: 15px; height: auto; }
+#arc-profile-tools .arc-profile-chip.arc-member { width: 28px; height: 28px; padding: 3px; justify-content: center; }
+#arc-profile-tools .arc-member-logo { display: block; width: 20px; height: 20px; object-fit: contain; }
+#arc-profile-tools .arc-member-supporter {
+  border-color: color-mix(in srgb, var(--arc-ui-ink) 45%, transparent);
+  background-color: var(--arc-ui-selected);
+}
+#arc-profile-tools .arc-beta { color: var(--arc-ui-ink); font-weight: 700; }
+#arc-profile-tools .arc-profile-status { color: var(--arc-ui-muted); font-size: 11px; }
+#arc-profile-tools .arc-profile-message { font-size: 11px; color: var(--arc-ui-muted); }
+
+#arc-profile-tools :is(.arc-profile-level, .arc-info-badge) { display: inline-flex; }
+#arc-profile-tools .arc-profile-chip.arc-faceit-badge {
+  position: relative;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  font-weight: 700;
+  text-decoration: none;
+}
+#arc-profile-tools .arc-faceit-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(rgba(255, 255, 255, .72) var(--arc-level-progress, 0%), transparent 0);
+  mask-image: radial-gradient(farthest-side, transparent calc(100% - 1.5px), black calc(100% - 1px));
+  pointer-events: none;
+}
+#arc-profile-tools .arc-faceit-badge:hover { border-color: rgba(255, 255, 255, .42); }
+#arc-profile-tools .arc-inventory { display: inline-flex; min-width: 0; max-width: 100%; }
+#arc-profile-tools .arc-inventory-trigger { white-space: nowrap; min-width: 0; max-width: 100%; }
+#arc-profile-tools .arc-inventory-trigger strong { font-variant-numeric: tabular-nums; }
+#arc-profile-tools .arc-popover-open .arc-inventory-trigger {
+  border-color: rgba(255, 255, 255, .28);
+  background-color: var(--arc-ui-hover);
+}
+#arc-profile-tools .arc-inventory-count { color: var(--arc-ui-muted); }
+#arc-profile-tools .arc-inventory-details {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 12px 15px;
+  width: min(370px, calc(100vw - 16px));
+  max-height: min(420px, calc(100vh - 16px));
+  box-sizing: border-box;
+  border: 1px solid var(--arc-ui-line);
+  border-radius: 13px;
+  color: var(--arc-ui-ink);
+  background: var(--arc-ui-surface);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .46);
+  white-space: normal;
+  font: inherit;
+}
+@supports (backdrop-filter: blur(1px)) {
+  #arc-profile-tools .arc-inventory-details {
+    background: linear-gradient(145deg,
+      color-mix(in srgb, var(--arc-ui-dialog-light) 74%, transparent),
+      color-mix(in srgb, var(--arc-ui-surface) 86%, transparent));
+    backdrop-filter: blur(18px) saturate(125%);
+  }
+}
+#arc-profile-tools .arc-badge-details { width: max-content; max-width: min(300px, calc(100vw - 16px)); }
+#arc-profile-tools .arc-badge-details .arc-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 8px 0 0;
+}
+#arc-profile-tools .arc-badge-details dt { color: var(--arc-ui-muted); }
+#arc-profile-tools .arc-badge-details dd { margin: 2px 0 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+#arc-profile-tools .arc-inventory-details:popover-open { animation: arc-inventory-open 120ms ease-out; }
+@keyframes arc-inventory-open {
+  from { opacity: .6; transform: scale(.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+#arc-profile-tools .arc-inventory-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--arc-ui-line);
+}
+#arc-profile-tools .arc-inventory-title { font-size: 16px; }
+#arc-profile-tools .arc-inventory-heading { margin: 8px 0 3px; font-weight: 600; }
+#arc-profile-tools .arc-inventory-count { margin: 2px 0; }
+#arc-profile-tools .arc-inventory-ranking { margin: 0; padding: 0; list-style: none; }
+#arc-profile-tools .arc-inventory-ranking li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--arc-ui-line);
+  overflow-wrap: anywhere;
+}
+#arc-profile-tools .arc-inventory-ranking strong { white-space: nowrap; }
+#arc-profile-tools .arc-inventory-credit, #arc-profile-tools .arc-inventory-details .arc-note {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--arc-ui-muted);
+}
+#arc-profile-tools .arc-inventory-credit a { color: var(--arc-ui-ink); text-decoration: underline; }
+
+#arc-stats .arc-settings-navigation { margin: 0 0 15px; }
+#arc-stats .arc-settings-fields { margin: 0; padding: 6px 0 0; border: 0; }
+#arc-stats .arc-settings-fields legend { color: var(--arc-muted); font-size: 12px; font-weight: 650; letter-spacing: .07em; padding: 0; }
+#arc-stats .arc-settings-toggle {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--arc-line);
+  cursor: pointer;
+}
+#arc-stats .arc-settings-toggle input {
+  appearance: none;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  width: 32px;
+  height: 18px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--arc-ui-line);
+  border-radius: 20px;
+  background: var(--arc-ui-surface);
+  color: var(--arc-ui-muted);
+  cursor: inherit;
+}
+#arc-stats .arc-settings-toggle input::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#arc-stats .arc-settings-toggle input:checked { background: var(--arc-ui-muted); color: var(--arc-ui-surface); justify-content: flex-end; }
+#arc-stats .arc-settings-toggle input:indeterminate { justify-content: center; }
+#arc-stats .arc-settings-toggle input:indeterminate::before { width: 8px; height: 2px; }
+#arc-stats .arc-settings-fields:disabled .arc-settings-toggle { opacity: .7; cursor: wait; }
+#arc-stats .arc-discord-label { display: grid; align-items: center; gap: 5px; width: min(100%, 280px); margin-block: 13px 10px; }
+#arc-stats .arc-discord-label input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--arc-line);
+  border-radius: 7px;
+  background: var(--arc-ui-surface);
+  color: var(--arc-ink);
+}
+#arc-stats .arc-settings-fields > .arc-button {
+  width: 100%;
+  margin-top: 12px;
+  padding-block: 8px;
+  letter-spacing: .04em;
+}
+#arc-stats .arc-bookmarks-list { list-style: none; margin: 0; padding: 0; }
+#arc-stats .arc-bookmarks-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--arc-line);
+}
+
+@media (max-width: 460px) {
+  #arc-profile-tools .arc-profile-chip { padding-inline: 4px; }
+  #arc-profile-tools .arc-inventory-trigger span:first-child { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #arc-profile-tools .arc-inventory-details:popover-open { animation: none; }
+}
