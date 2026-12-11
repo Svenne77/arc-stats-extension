@@ -4,7 +4,18 @@ import { profileRoute } from './steam.js';
 const config = ARC_CONFIG;
 const SESSION = 'arcVerifiedSession';
 const storage = chrome.storage.local;
-const restricted = storage.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
+// Some Chromium-based hosts (including Steam's CEF browser builds) expose
+// chrome.storage.local without StorageArea.setAccessLevel. Keep worker startup
+// compatible with those partial implementations; extension content scripts
+// do not read the verified-session key.
+let restricted = Promise.resolve();
+try {
+  if (typeof storage.setAccessLevel === 'function') {
+    restricted = Promise.resolve(storage.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' }));
+  }
+} catch {
+  // An unsupported storage access-level API must not prevent worker startup.
+}
 const publicOps = new Set(['summary', 'leetify', 'steam', 'faceit', 'profile-extras', 'inventory', 'faceit-history']);
 const cacheable = new Set(['leetify', 'steam', 'faceit']);
 const privateOps = new Set(['session', 'existing-vote', 'vote', 'remove-vote', 'feedback', 'report',
