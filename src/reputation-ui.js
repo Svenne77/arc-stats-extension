@@ -5,12 +5,13 @@ const errorText = {
   backend_unconfigured: 'The Arc Stats backend is awaiting configuration.',
   invalid_extension: 'This Chrome extension ID is awaiting backend configuration.',
   steam_verification_unconfigured: 'Steam verification is awaiting backend configuration.',
-  steam_session_unverified: 'Steam did not verify this session automatically. This action is unavailable for this session.',
+  steam_auth_unavailable: 'This Steam browser cannot open the Steam sign-in window. Open your Steam Community profile in Chrome and try again.',
+  steam_session_unverified: 'Steam needs you to sign in or confirm your account. Complete the Steam sign-in window, then try again.',
   steam_verification_mismatch: 'The account verified by Steam did not match the detected account.',
   steam_verification_expired: 'Steam verification expired. Try again.',
   steam_identity_unavailable: 'Steam could not provide your account details. Try again shortly.',
   steam_account_changed: 'Your Steam account changed. Try again from the profile.',
-  steam_state_unknown: 'Arc Stats could not confirm your Steam session. Try again shortly.',
+  steam_state_unknown: 'Arc Stats could not detect your Steam Community account. Sign in to Steam Community in this browser, then reload this profile.',
   signed_out: 'Sign in to Steam to give or manage feedback.',
   verification_pending: 'Arc Stats is checking your current Steam session.',
   verification_required: 'This action requires a verified Steam session.',
@@ -185,7 +186,7 @@ export function mountReputation(panel, context) {
     if (!context.viewer() || context.summaryError() === 'backend_unconfigured') {
       composer.append(note(context.summaryError() === 'backend_unconfigured'
         ? 'Voting is available once the Arc Stats backend is configured.'
-        : 'Sign in to Steam to give reputation.'));
+        : 'Sign in to Steam Community in this browser, then reload this profile to give reputation.'));
       return;
     }
     const actions = el('div', 'arc-actions');

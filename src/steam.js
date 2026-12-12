@@ -2,7 +2,7 @@ import { isSteamId, steamAvatar, steamProfile, STEAM_ORIGIN } from '../functions
 
 export const profileRoute = /^\/(?:profiles\/(\d{17})|id\/([^/]+))\/?$/;
 const scripts = root => [...root.querySelectorAll('script:not([src])')];
-const viewerId = /\bg_steamID\s*=\s*['"](\d{17})['"]/;
+const viewerId = /\bg_steamID\s*=\s*['"]?(\d{17})['"]?/;
 const profileData = /\bg_rgProfileData\s*=\s*(\{[^\r\n]*\})\s*;/;
 
 function identity(id, name, avatar) {
@@ -10,13 +10,16 @@ function identity(id, name, avatar) {
 }
 
 export function viewerFromDom(root) {
-  const account = root.querySelector('#global_header #account_pulldown');
-  if (!account) return null;
-  const avatar = root.querySelector('#global_header a.user_avatar img');
+  const account = root.querySelector('#global_header #account_pulldown, #header #account_pulldown, #global_actions #account_pulldown');
+  const avatar = root.querySelector('#global_header a.user_avatar img, #header a.user_avatar img, #global_actions a.user_avatar img');
   for (const script of scripts(root)) {
     const id = viewerId.exec(script.textContent)?.[1];
-    if (id) return identity(id, account.textContent, avatar?.getAttribute('src'));
+    if (id) {
+      const name = account?.textContent || avatar?.getAttribute('alt') || avatar?.getAttribute('title') || '';
+      return identity(id, name, avatar?.getAttribute('src'));
+    }
   }
+  if (!account) return null;
   const path = avatar?.closest('a')?.getAttribute('href');
   const id = path?.match(/\/profiles\/(\d{17})\/?$/)?.[1];
   return identity(id, account.textContent, avatar?.getAttribute('src'));

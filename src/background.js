@@ -190,6 +190,10 @@ async function startVerification(id) {
   const provider = new URL(authorizationUrl);
   if (provider.origin !== STEAM_ORIGIN || provider.pathname !== '/openid/login') throw new RequestError('verification_required');
   requireCurrent(id, version);
+  if (typeof chrome.identity?.launchWebAuthFlow !== 'function' ||
+      typeof chrome.identity?.getRedirectURL !== 'function') {
+    throw new RequestError('steam_auth_unavailable');
+  }
   let finalUrl;
   try {
     finalUrl = await chrome.identity.launchWebAuthFlow({
@@ -197,7 +201,14 @@ async function startVerification(id) {
     });
   } catch {
     requireCurrent(id, version);
-    throw new RequestError('steam_session_unverified');
+    // Steam may require an explicit login or confirmation even when Community
+    // already shows the signed-in profile. Retry in an interactive auth window.
+    try {
+      finalUrl = await chrome.identity.launchWebAuthFlow({ url: provider.href, interactive: true });
+    } catch {
+      requireCurrent(id, version);
+      throw new RequestError('steam_session_unverified');
+    }
   }
   requireCurrent(id, version);
   const result = new URL(finalUrl);

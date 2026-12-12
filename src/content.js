@@ -15,6 +15,7 @@ let view;
 let route = '';
 let routeLookup;
 let scheduled = false;
+let usedPageIdentityFallback = false;
 
 async function send(action, body, viewerId) {
   let response;
@@ -36,13 +37,25 @@ function updateAccount(next) {
 function synchronizeAccount() {
   if (lookup) return lookup;
   const at = Date.now();
+  const pageViewer = viewerFromDom(document);
   lookup = liveViewer().then(async result => {
-    if (!result.viewer && !result.signedOut) throw new Error('steam_state_unknown');
-    const current = result.viewer ?? null;
+    let detected = result.viewer;
+    if (!detected && !result.signedOut && !usedPageIdentityFallback && pageViewer) {
+      detected = pageViewer;
+      usedPageIdentityFallback = true;
+    }
+    if (!detected && !result.signedOut) throw new Error('steam_state_unknown');
+    const current = detected ?? null;
     updateAccount(current);
     const observation = await send('observe', { id: current?.id ?? null, at });
     if (!observation.current) throw new Error('steam_account_changed');
     return current;
+  }).catch(error => {
+    if (error.message === 'steam_state_unknown') {
+      updateAccount(null);
+      send('observe', { id: null, at: Date.now() }).catch(() => {});
+    }
+    throw error;
   }).finally(() => { lookup = null; });
   return lookup;
 }
@@ -57,9 +70,7 @@ function watchAccount() {
     send('record-usage', {}, id).catch(() => {
       if (reportedViewer === id) reportedViewer = undefined;
     });
-  }).catch(error => {
-    if (error.message === 'steam_state_unknown') view?.suspendPrivate();
-  });
+  }).catch(() => {});
 }
 
 function launch(target) {
